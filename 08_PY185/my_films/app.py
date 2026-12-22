@@ -1,11 +1,15 @@
 import psycopg2
+from psycopg2 import extras
 
 connection = psycopg2.connect(dbname="films")
 
-cursor = connection.cursor()
-cursor.execute("SELECT * FROM directors")
+try:
+    with connection:
+        with connection.cursor(cursor_factory=extras.DictCursor) as cursor:
+            cursor.execute("SELECT * FROM directors")
+            rows = cursor.fetchall()
+finally:
+    connection.close()
 
-rows = cursor.fetchall()
-
-cursor.close()
-connection.close()
+for row in rows:
+    print(row["name"])
